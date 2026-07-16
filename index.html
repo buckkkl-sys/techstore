@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>TECH STORE</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0a0a;color:#fff;min-height:100vh;padding-bottom:80px}
+
+/* HEADER */
+.header{padding:16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#0a0a0aee;backdrop-filter:blur(10px);z-index:50;border-bottom:1px solid #1a1a1a}
+.logo{font-size:20px;font-weight:900;letter-spacing:4px}
+.logo span{color:#c8f135}
+.cart-btn{position:relative;background:#1a1a1a;border:none;color:#fff;width:42px;height:42px;border-radius:12px;font-size:18px;cursor:pointer}
+.badge{position:absolute;top:-5px;right:-5px;background:#c8f135;color:#000;font-size:9px;font-weight:900;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+
+/* HERO */
+.hero{margin:16px;background:linear-gradient(135deg,#111 0%,#1a1a1a 50%,#111 100%);border-radius:20px;padding:28px 20px;border:1px solid #222;overflow:hidden;position:relative}
+.hero::before{content:'⚡';position:absolute;right:-10px;top:-10px;font-size:120px;opacity:0.05}
+.hero-tag{background:#c8f135;color:#000;font-size:10px;font-weight:900;letter-spacing:2px;padding:4px 12px;border-radius:20px;display:inline-block;margin-bottom:12px}
+.hero h1{font-size:28px;font-weight:900;line-height:1.1;margin-bottom:8px}
+.hero h1 span{color:#c8f135}
+.hero p{color:#666;font-size:13px}
+
+/* SEARCH */
+.search-wrap{padding:0 16px 16px}
+.search{width:100%;background:#1a1a1a;border:1px solid #222;border-radius:12px;padding:12px 16px;color:#fff;font-size:14px;outline:none}
+.search::placeholder{color:#444}
+.search:focus{border-color:#c8f135}
+
+/* CATEGORIES */
+.cats{display:flex;gap:8px;padding:0 16px 16px;overflow-x:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{background:#1a1a1a;border:1px solid #222;color:#666;font-size:12px;font-weight:700;padding:8px 16px;border-radius:20px;white-space:nowrap;cursor:pointer;transition:all .2s}
+.cat.on{background:#c8f135;border-color:#c8f135;color:#000}
+
+/* SECTION */
+.sec-label{font-size:11px;font-weight:700;letter-spacing:2px;color:#444;padding:8px 16px 12px;text-transform:uppercase}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.card{background:#111;border-radius:16px;overflow:hidden;border:1px solid #1a1a1a;cursor:pointer;transition:transform .15s,border-color .15s}
+.card:active{transform:scale(.97)}
+.card:hover{border-color:#333}
+.card-img{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:56px;position:relative}
+.card-badge{position:absolute;top:8px;left:8px;background:#c8f135;color:#000;font-size:9px;font-weight:900;padding:3px 8px;border-radius:6px;letter-spacing:1px}
+.card-body{padding:12px}
+.card-name{font-size:13px;font-weight:700;margin-bottom:2px;line-height:1.3}
+.card-sub{font-size:11px;color:#555;margin-bottom:10px}
+.card-foot{display:flex;justify-content:space-between;align-items:center}
+.card-price{font-size:16px;font-weight:900;color:#c8f135}
+.add{background:#c8f135;border:none;color:#000;width:30px;height:30px;border-radius:9px;font-size:20px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+
+/* CART SHEET */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100}
+.sheet{display:none;position:fixed;bottom:0;left:0;right:0;background:#111;border-radius:22px 22px 0 0;padding:0 16px 32px;max-height:78vh;overflow-y:auto;z-index:101}
+.sheet-handle{width:40px;height:4px;background:#2a2a2a;border-radius:2px;margin:14px auto 18px}
+.sheet-title{font-size:18px;font-weight:900;margin-bottom:16px}
+.ci{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #1a1a1a}
+.ci-ico{font-size:28px;width:48px;height:48px;background:#1a1a1a;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ci-info{flex:1;min-width:0}
+.ci-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-price{font-size:12px;color:#c8f135;margin-top:2px}
+.ci-rm{background:#1e1e1e;border:none;color:#555;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:13px;flex-shrink:0}
+.empty{text-align:center;color:#333;padding:48px 0;font-size:13px;line-height:2}
+.total-row{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:18px;border-top:1px solid #1a1a1a}
+.total-lbl{color:#555;font-size:14px}
+.total-val{font-size:22px;font-weight:900;color:#c8f135}
+.checkout{width:100%;background:#c8f135;color:#000;border:none;padding:17px;border-radius:14px;font-size:15px;font-weight:900;margin-top:16px;cursor:pointer;letter-spacing:.5px}
+.checkout:active{opacity:.85}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#c8f135;color:#000;padding:10px 22px;border-radius:22px;font-size:13px;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;z-index:200;white-space:nowrap}
+.toast.show{opacity:1}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#111;border-radius:20px;padding:24px;width:calc(100% - 32px);max-width:360px;border:1px solid #222}
+.modal-ico{font-size:64px;text-align:center;margin-bottom:16px}
+.modal-name{font-size:18px;font-weight:900;margin-bottom:4px}
+.modal-sub{font-size:13px;color:#555;margin-bottom:4px}
+.modal-desc{font-size:12px;color:#444;margin-bottom:20px;line-height:1.6}
+.modal-price{font-size:24px;font-weight:900;color:#c8f135;margin-bottom:20px}
+.modal-btns{display:flex;gap:10px}
+.modal-close{flex:1;background:#1a1a1a;border:none;color:#888;padding:14px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
+.modal-add{flex:2;background:#c8f135;border:none;color:#000;padding:14px;border-radius:12px;font-size:14px;font-weight:900;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">TECH<span>.</span></div>
+  <button class="cart-btn" onclick="openCart()">🛒<div class="badge" id="badge">0</div></button>
+</div>
+
+<div class="hero">
+  <div class="hero-tag">🔥 HOT DEALS</div>
+  <h1>Топовая<br><span>электроника</span></h1>
+  <p>Лучшие цены · Быстрая доставка</p>
+</div>
+
+<div class="search-wrap">
+  <input class="search" placeholder="🔍  Поиск товаров..." oninput="doSearch(this.value)">
+</div>
+
+<div class="cats" id="cats"></div>
+<div class="sec-label">Товары</div>
+<div class="grid" id="grid"></div>
+
+<!-- Cart -->
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title">Корзина</div>
+  <div id="cartItems"></div>
+</div>
+
+<!-- Product Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-ico" id="mIco"></div>
+    <div class="modal-name" id="mName"></div>
+    <div class="modal-sub" id="mSub"></div>
+    <div class="modal-desc" id="mDesc"></div>
+    <div class="modal-price" id="mPrice"></div>
+    <div class="modal-btns">
+      <button class="modal-close" onclick="closeModal()">Закрыть</button>
+      <button class="modal-add" id="mAddBtn">+ В корзину</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+const CATS = ['Все','Наушники','Планшеты','Часы','Колонки','Клавиатуры','Мыши','Ноутбуки'];
+
+const PRODUCTS = [
+  {id:1,name:'AirPods Pro 2',sub:'Apple',desc:'Активное шумоподавление, Adaptive Audio, Lossless через USB-C, до 30ч с кейсом',price:19990,emoji:'🎧',cat:'Наушники',bg:'#0d1a0d',badge:'ХИТ'},
+  {id:2,name:'iPad Air 11"',sub:'Apple M2',desc:'Чип M2, 256GB, Wi-Fi 6E, дисплей Liquid Retina, Touch ID, поддержка Apple Pencil Pro',price:74900,emoji:'📱',cat:'Планшеты',bg:'#0d0d1a',badge:'НОВИНКА'},
+  {id:3,name:'Apple Watch S9',sub:'Apple',desc:'GPS, дисплей Always-On, чип S9, датчик крови, 18ч аккумулятор, 45mm',price:29990,emoji:'⌚',cat:'Часы',bg:'#1a0d0d',badge:null},
+  {id:4,name:'JBL Charge 5',sub:'JBL',desc:'Водозащита IP67, 20 часов воспроизведения, мощность 40Вт, режим Party Boost',price:12900,emoji:'🔊',cat:'Колонки',bg:'#1a1a0d',badge:'СКИДКА'},
+  {id:5,name:'Keychron K2 Pro',sub:'Keychron',desc:'Механическая клавиатура, Bluetooth 5.1, RGB-подсветка, Hot-swap, совместимость Mac/Win',price:8990,emoji:'⌨️',cat:'Клавиатуры',bg:'#0d1a1a',badge:null},
+  {id:6,name:'MX Master 3S',sub:'Logitech',desc:'8К DPI, тихие клики, MagSpeed прокрутка, 70 дней заряда, Bluetooth + USB',price:6990,emoji:'🖱️',cat:'Мыши',bg:'#1a0d1a',badge:null},
+  {id:7,name:'Sony WH-1000XM5',sub:'Sony',desc:'Лучшее шумоподавление в классе, 30ч заряда, быстрая зарядка 3 мин = 3ч',price:24990,emoji:'🎵',cat:'Наушники',bg:'#0d1a0d',badge:'ТОП'},
+  {id:8,name:'MacBook Air M3',sub:'Apple',desc:'Чип M3, 8GB RAM, 256GB SSD, дисплей Liquid Retina 13.6", до 18ч работы',price:119990,emoji:'💻',cat:'Ноутбуки',bg:'#0d0d1a',badge:'НОВИНКА'},
+  {id:9,name:'Samsung Tab S9',sub:'Samsung',desc:'Snapdragon 8 Gen 2, 12GB RAM, AMOLED 11", IP68, S Pen в комплекте',price:64990,emoji:'📟',cat:'Планшеты',bg:'#1a0d0d',badge:null},
+  {id:10,name:'Garmin Fenix 7',sub:'Garmin',desc:'GPS мультиспорт, солнечная зарядка, 18 дней батарея, топография, пульсоксиметр',price:49990,emoji:'🏃',cat:'Часы',bg:'#1a1a0d',badge:'СПОРТ'},
+];
+
+let cart=[], currentCat='Все', searchQ='', modalProduct=null;
+
+// Categories
+const catsEl = document.getElementById('cats');
+CATS.forEach(c=>{
+  const btn=document.createElement('button');
+  btn.className='cat'+(c==='Все'?' on':'');
+  btn.textContent=c;
+  btn.onclick=()=>{
+    currentCat=c;
+    document.querySelectorAll('.cat').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    renderGrid();
+  };
+  catsEl.appendChild(btn);
+});
+
+function doSearch(v){searchQ=v.trim().toLowerCase();renderGrid();}
+
+function renderGrid(){
+  let list=PRODUCTS;
+  if(currentCat!=='Все') list=list.filter(p=>p.cat===currentCat);
+  if(searchQ) list=list.filter(p=>p.name.toLowerCase().includes(searchQ)||p.sub.toLowerCase().includes(searchQ));
+  const g=document.getElementById('grid');
+  if(!list.length){g.innerHTML='<div style="grid-column:1/-1;text-align:center;color:#333;padding:40px 0;font-size:13px">Ничего не найдено</div>';return;}
+  g.innerHTML=list.map(p=>`
+    <div class="card" onclick="openModal(${p.id})">
+      <div class="card-img" style="background:${p.bg}">
+        ${p.emoji}
+        ${p.badge?`<div class="card-badge">${p.badge}</div>`:''}
+      </div>
+      <div class="card-body">
+        <div class="card-name">${p.name}</div>
+        <div class="card-sub">${p.sub}</div>
+        <div class="card-foot">
+          <div class="card-price">${p.price.toLocaleString('ru')} ₽</div>
+          <button class="add" onclick="event.stopPropagation();addCart(${p.id})">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openModal(id){
+  const p=PRODUCTS.find(x=>x.id===id);
+  if(!p)return;
+  modalProduct=p;
+  document.getElementById('mIco').textContent=p.emoji;
+  document.getElementById('mName').textContent=p.name;
+  document.getElementById('mSub').textContent=p.sub;
+  document.getElementById('mDesc').textContent=p.desc;
+  document.getElementById('mPrice').textContent=p.price.toLocaleString('ru')+' ₽';
+  document.getElementById('mAddBtn').onclick=()=>{addCart(p.id);closeModal();};
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(e){
+  if(e&&e.target!==document.getElementById('modalOverlay'))return;
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function addCart(id){
+  const p=PRODUCTS.find(x=>x.id===id);
+  cart.push(p);
+  document.getElementById('badge').textContent=cart.length;
+  toast(p.emoji+' '+p.name+' — добавлен!');
+  tg?.HapticFeedback?.impactOccurred('light');
+}
+
+function openCart(){
+  document.getElementById('overlay').style.display='block';
+  document.getElementById('sheet').style.display='block';
+  renderCart();
+}
+function closeCart(){
+  document.getElementById('overlay').style.display='none';
+  document.getElementById('sheet').style.display='none';
+}
+function removeCart(i){cart.splice(i,1);document.getElementById('badge').textContent=cart.length;renderCart();}
+
+function renderCart(){
+  const el=document.getElementById('cartItems');
+  if(!cart.length){el.innerHTML='<div class="empty">🛒<br>Корзина пустая<br>Добавь что-нибудь!</div>';return;}
+  const total=cart.reduce((s,p)=>s+p.price,0);
+  el.innerHTML=cart.map((p,i)=>`
+    <div class="ci">
+      <div class="ci-ico">${p.emoji}</div>
+      <div class="ci-info">
+        <div class="ci-name">${p.name}</div>
+        <div class="ci-price">${p.price.toLocaleString('ru')} ₽</div>
+      </div>
+      <button class="ci-rm" onclick="removeCart(${i})">✕</button>
+    </div>
+  `).join('')+`
+    <div class="total-row"><span class="total-lbl">Итого</span><span class="total-val">${total.toLocaleString('ru')} ₽</span></div>
+    <button class="checkout" onclick="checkout()">Оформить заказ →</button>
+  `;
+}
+
+function checkout(){
+  if(!cart.length)return;
+  const total=cart.reduce((s,p)=>s+p.price,0);
+  if(tg){
+    tg.showPopup({
+      title:'✅ Заказ оформлен',
+      message:'Сумма: '+total.toLocaleString('ru')+' ₽\nМы свяжемся с тобой скоро!',
+      buttons:[{type:'ok',text:'Отлично!'}]
+    });
+    cart=[];
+    document.getElementById('badge').textContent=0;
+    closeCart();
+  } else {
+    alert('Заказ на '+total.toLocaleString('ru')+' ₽ оформлен!');
+  }
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+renderGrid();
+</script>
+</body>
+</html>
